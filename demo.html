@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Agent Builder · Quant-Grade</title>
+<style>
+*{box-sizing:border-box}body{--a:#efba68;margin:0;background:#08121d;color:#f2f6fa;font:16px/1.52 system-ui,sans-serif}
+main{width:min(1060px,93%);margin:4vh auto}small{font:600 14px monospace;letter-spacing:.09em;color:var(--a)}h1{font-size:clamp(30px,5vw,49px);letter-spacing:-.04em;margin:0}p{color:#bdd0df;max-width:80ch;margin:10px 0 20px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}button{border:1px solid #385164;background:#112537;border-radius:8px;padding:11px 15px;color:inherit;font:600 15px system-ui;cursor:pointer}button:hover,button:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}button[aria-pressed=true]{background:var(--a);color:#08121d}
+article,details{background:#0d1d2b;border:1px solid #243a4b;border-radius:16px;padding:clamp(14px,3vw,26px);margin:14px 0}h2{margin:4px 0 18px;color:var(--a);font-size:29px}
+.row{display:grid;align-items:center;grid-template-columns:1fr 1.2fr 67px;gap:8px;border-top:1px solid #29404f;padding:13px 7px}.row span{color:#b8cfe1}.row.changed{background:#1a3144;border-left:3px solid var(--a)}
+.row b{overflow-wrap:anywhere}em{font:600 14px monospace;text-align:right;color:var(--a)}.warn{color:#ffb481}
+summary{font-weight:650;cursor:pointer}pre{font-size:15px;overflow:auto;color:#c0e4ee}footer{color:#9eb7cc;font-size:14px;margin-bottom:40px}#switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+@media(max-width:600px){.row{grid-template-columns:1fr 56px}.row b{grid-row:2}.row em{grid-column:2;grid-row:1 / span 2}.row span{font-size:14px}button{font-size:14px;padding:10px}}
+</style></head><body><main>
+<small>QUANT-GRADE   /   02   ·   OFFLINE INTERACTIVE</small>
+<h1>Agent Builder</h1><p>A build exits cleanly after printing half of its report. The process finished. The evidence needed to accept the change never arrived.</p><nav aria-label="Choose a scenario" id="cases"></nav>
+<article aria-live="polite"><small id="title"></small><h2 id="answer"></h2><div id="rows"></div></article>
+<div id="switch"><button id="prev">Previous</button><button id="next">Next scenario</button><button id="reset">Reset</button></div>
+<p id="delta"></p><details><summary>Inspect the sample input</summary><pre id="raw"></pre></details>
+<p>Compare a complete run with a truncated report that still contains the success line. The evidence must come from the requested build and fit inside the time budget.</p>
+<footer>RaveBear · Synthetic examples evaluated in Python. Switch scenarios to compare saved results. The public reviewer consumes recorded results. It never launches commands or accepts arbitrary code.</footer>
+</main><script>
+const cases = [{"title":"Complete report","input":{"build":"B7","exit_code":0,"elapsed_ms":818,"clipped":false,"lines":["PASS B7 rows=12"]},"result":"Accepted","rows":[["Deadline","818 / 1500 ms",true],["Process exit","0",true],["Captured report","Complete",true],["Exact observation","1 matching records",true]]},{"title":"Truncated","input":{"build":"B7","exit_code":0,"elapsed_ms":818,"clipped":true,"lines":["PASS B7 rows=12"]},"result":"Incomplete","rows":[["Deadline","818 / 1500 ms",true],["Process exit","0",true],["Captured report","Partial",false],["Exact observation","1 matching records",true]]},{"title":"Old evidence","input":{"build":"B7","exit_code":0,"elapsed_ms":818,"clipped":false,"lines":["PASS B6 rows=12"]},"result":"Review proof","rows":[["Deadline","818 / 1500 ms",true],["Process exit","0",true],["Captured report","Complete",true],["Exact observation","0 matching records",false]]},{"title":"Over budget","input":{"build":"B7","exit_code":0,"elapsed_ms":1501,"clipped":false,"lines":["PASS B7 rows=12"]},"result":"Timeout","rows":[["Deadline","1501 / 1500 ms",false],["Process exit","0",true],["Captured report","Complete",true],["Exact observation","1 matching records",true]]},{"title":"Failed exit","input":{"build":"B7","exit_code":1,"elapsed_ms":514,"clipped":false,"lines":["PASS B7 rows=12"]},"result":"Failed process","rows":[["Deadline","514 / 1500 ms",true],["Process exit","1",false],["Captured report","Complete",true],["Exact observation","1 matching records",true]]},{"title":"Double claim","input":{"build":"B7","exit_code":0,"elapsed_ms":434,"clipped":false,"lines":["PASS B7 rows=12","PASS B7 rows=12"]},"result":"Review proof","rows":[["Deadline","434 / 1500 ms",true],["Process exit","0",true],["Captured report","Complete",true],["Exact observation","2 matching records",false]]},{"title":"Empty output","input":{"build":"B7","exit_code":0,"elapsed_ms":12,"clipped":false,"lines":[]},"result":"Review proof","rows":[["Deadline","12 / 1500 ms",true],["Process exit","0",true],["Captured report","Complete",true],["Exact observation","0 matching records",false]]}];
+const el = id => document.getElementById(id);
+let index = 0;
+function show(i) {
+  index = (i+cases.length)%cases.length;
+  const current = cases[index];
+  el("title").textContent = (index+1)+" / "+cases.length+"   ·   "+current.title;
+  el("answer").textContent = current.result;
+  el("raw").textContent = JSON.stringify(current.input,null,2);
+  el("rows").replaceChildren();
+  const baseline = cases[0].rows, changed = [];
+  for(const [key,v,ok] of current.rows) {
+    const row = document.createElement("div");
+    const first = baseline.find(item=>item[0]===key);
+    const different = !first || first[1]!==v || first[2]!==ok;
+    if(different) changed.push(key);
+    row.className = different ? "row changed":"row";
+    for(const [tag,value] of [["span",key],["b",v],["em",ok?"OK":"CHECK"]]){
+      const part=document.createElement(tag);
+      part.textContent=value;
+      if(tag==="em" && !ok) part.className="warn";
+      row.append(part);
+    }
+    el("rows").append(row);
+  }
+  el("delta").textContent = index===0 ? "This is the reference case. Select another to highlight changed observations." :
+    changed.length ? "Changes from the first case include "+changed.join(", ")+".":"The displayed observations match the first case. Compare the sample inputs.";
+  Array.from(el("cases").children).forEach((b,k)=>b.setAttribute("aria-pressed",String(index===k)));
+}
+cases.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.title;b.onclick=()=>show(i);el("cases").append(b)});
+el("prev").onclick=()=>show(index-1);
+el("next").onclick=()=>show(index+1);
+el("reset").onclick=()=>show(0);
+show(0);
+</script></body></html>
