@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Complete report",
+    "expected": "Accepted",
+    "input": {
+      "build": "B7",
+      "exit_code": 0,
+      "elapsed_ms": 818,
+      "clipped": false,
+      "lines": [
+        "PASS B7 rows=12"
+      ]
+    }
+  },
+  {
+    "title": "Truncated",
+    "expected": "Incomplete",
+    "input": {
+      "build": "B7",
+      "exit_code": 0,
+      "elapsed_ms": 818,
+      "clipped": true,
+      "lines": [
+        "PASS B7 rows=12"
+      ]
+    }
+  },
+  {
+    "title": "Old evidence",
+    "expected": "Review proof",
+    "input": {
+      "build": "B7",
+      "exit_code": 0,
+      "elapsed_ms": 818,
+      "clipped": false,
+      "lines": [
+        "PASS B6 rows=12"
+      ]
+    }
+  },
+  {
+    "title": "Over budget",
+    "expected": "Timeout",
+    "input": {
+      "build": "B7",
+      "exit_code": 0,
+      "elapsed_ms": 1501,
+      "clipped": false,
+      "lines": [
+        "PASS B7 rows=12"
+      ]
+    }
+  },
+  {
+    "title": "Failed exit",
+    "expected": "Failed process",
+    "input": {
+      "build": "B7",
+      "exit_code": 1,
+      "elapsed_ms": 514,
+      "clipped": false,
+      "lines": [
+        "PASS B7 rows=12"
+      ]
+    }
+  },
+  {
+    "title": "Double claim",
+    "expected": "Review proof",
+    "input": {
+      "build": "B7",
+      "exit_code": 0,
+      "elapsed_ms": 434,
+      "clipped": false,
+      "lines": [
+        "PASS B7 rows=12",
+        "PASS B7 rows=12"
+      ]
+    }
+  },
+  {
+    "title": "Empty output",
+    "expected": "Review proof",
+    "input": {
+      "build": "B7",
+      "exit_code": 0,
+      "elapsed_ms": 12,
+      "clipped": false,
+      "lines": []
+    }
+  }
+]
