@@ -2,7 +2,7 @@
 
 [Quant-Grade](https://github.com/Quant-Grade)  /  [Field guide](https://github.com/Quant-Grade/Quant-Grade/blob/main/projects/README.md)  /  Engineering agents
 
-Agent Builder extends Agent Foundation with a way to run small engineering checks and return evidence to the calling agent. I wanted a reviewer to tell a failed observation apart from a failed process.
+Two checks finish in 818 milliseconds. Both exit cleanly. Both print the same passing line. I built Agent Builder on Agent Foundation so a reviewer can tell when the runner captured only part of the evidence.
 
 [**Download the offline demo**](https://raw.githubusercontent.com/Quant-Grade/QG-Agent-Builder/main/demo.html) · [Project ZIP](https://github.com/Quant-Grade/QG-Agent-Builder/archive/refs/heads/main.zip) · [Engineering notes](https://github.com/Quant-Grade/Quant-Grade/blob/main/projects/builder-agent.md)
 
@@ -10,11 +10,9 @@ Agent Builder extends Agent Foundation with a way to run small engineering check
 
 Limiting output keeps an automated check manageable. It also creates a failure case. A partial report can preserve a reassuring last line while losing the context needed to trust it.
 
-![Request → Probe → Capture → Review. Exit code zero. Output truncated. Withhold acceptance.](docs/decision.svg)
+![The full B7 report passes. A clipped B7 report is incomplete. Evidence for B6 needs review.](docs/decision.svg)
 
-**Implemented extension · recorded results only.** The design notes describe the wider project. The public exercise isolates one behavior with sample data. Operational inputs and the wider implementation stay private.
-
-The builder extends an agent with a small Python execution step. It gives the caller a record of which script ran, the outcome, elapsed time and captured output. That distinction matters when an agent can finish writing a report about a test that never reached its last assertion.
+The original extension runs a bounded Python check and records the result. This public reviewer reads saved outputs. Change the capture status or the build identifier to see which statement the result can support.
 
 ## From request to evidence
 
@@ -35,9 +33,9 @@ The documentation preserves a useful pair of trials. A decimal check completed n
 
 The source separates output clipping from process termination. Clipping limits the saved excerpt. It does not cap all memory a process might use. A bounded call also makes no general promise about operating-system isolation. This example accepts recorded outcomes only and executes no supplied scripts.
 
-## Try the public edition
+## Compare two identical success lines
 
-Save [demo.html](demo.html) with **Download raw file** and open it locally. The browser compares 7 synthetic scenarios evaluated by the [Python model](demo.py). Use **Inspect the sample input** to see the values behind each decision.
+Save [demo.html](demo.html) with **Download raw file** and open it locally. Choose **Inspect the sample input** to compare the saved cases with the [Python exercise](demo.py).
 
 ![Complete report — Accepted](art/first.svg)
 
@@ -57,7 +55,7 @@ Compare a complete run with a truncated report that still contains the success l
 
 The public reviewer consumes recorded results. It never launches commands or accepts arbitrary code.
 
-**Look closer.** In the truncated case, the requested line survives. Compare its result with the earlier complete report and with evidence from a different build.
+In the truncated case, the requested line survives. Compare its result with the earlier complete report and with evidence from a different build.
 
 ### Run locally
 
